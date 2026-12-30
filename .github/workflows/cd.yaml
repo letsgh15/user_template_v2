@@ -13,6 +13,8 @@ env:
   ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
   TF_VAR_resource_group_name: ${{ vars.TF_VAR_RESOURCE_GROUP_NAME }}
   TF_VAR_location: ${{ vars.TF_VAR_LOCATION }}
+  # Sekret, żeby GitHub maskował adres w logach. Bez niego zostaje adres przykładowy.
+  TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL || 'student@example.com' }}
   TF_IN_AUTOMATION: "true"
 
 jobs:
