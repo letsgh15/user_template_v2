@@ -80,7 +80,7 @@ Wersje ruff i pytest nie są przypięte (brak `requirements`). Devcontainer inst
 ## Automatyzacja w `.claude/`
 
 - `settings.json`: allowlista read-only komend `terraform`/`az`. `apply`/`destroy` wymagają zgody (`ask`).
-  Zablokowane są `az login/role/policy/provider`, `printenv`/`env` i odczyt `~/.tf-training/`.
+  Zablokowane są `az login/role/policy/provider`, odczyt kluczy (`az ... keys list`, `az keyvault secret`), `printenv`/`env` i odczyt `~/.tf-training/`.
 - Hooki: `guard-terraform.sh` (PreToolUse) blokuje `apply`/`destroy` z flagą auto-approve. Dopasowuje tekst
   całego polecenia, więc daje fałszywe alarmy, gdy takie słowa są w treści heredoca. `tf-check.sh` (PostToolUse)
   robi `fmt` + `validate` po edycji `.tf` (wymaga `jq` i wcześniejszego `terraform init`).
