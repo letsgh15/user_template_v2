@@ -79,6 +79,65 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  mutation:
+    name: mutation
+    # Mutacje mają sens tylko wtedy, gdy zwykłe testy przechodzą.
+    needs: pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MIN_MUTATION_SCORE: "60"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install mutmut
+        run: python -m pip install --quiet -r requirements-dev.txt
+
+      - name: Run mutants
+        run: mutmut run
+
+      # Wynik = wykryte mutanty (killed + timeout) / wszystkie poza pominiętymi.
+      # Mutanty bez żadnego testu (no_tests) liczą się jako niewykryte.
+      - name: Mutation score
+        shell: bash
+        run: |
+          mkdir -p mutation-report
+          mutmut export-cicd-stats
+          cp mutants/mutmut-cicd-stats.json mutation-report/stats.json
+          mutmut results > mutation-report/undetected.txt
+
+          detected=$(jq '.killed + .timeout' mutation-report/stats.json)
+          total=$(jq '.total - .skipped' mutation-report/stats.json)
+          if (( total == 0 )); then
+            echo "::error::mutmut nie wygenerował żadnych mutantów"
+            exit 1
+          fi
+          score=$(jq -n --argjson d "$detected" --argjson t "$total" '$d * 10000 / $t | floor / 100')
+
+          {
+            echo "## Mutation score: ${score}%"
+            echo
+            echo "Wykryte mutanty: ${detected} z ${total}. Wymagane minimum: ${MIN_MUTATION_SCORE}%."
+          } | tee mutation-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+          echo "Mutation score: ${score}% (${detected}/${total}), minimum ${MIN_MUTATION_SCORE}%"
+
+          if (( detected * 100 < MIN_MUTATION_SCORE * total )); then
+            echo "::error::Mutation score ${score}% jest poniżej progu ${MIN_MUTATION_SCORE}%"
+            exit 1
+          fi
+
+      - name: Upload mutation report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report
+          path: mutation-report/
+          retention-days: 7
+
   trivy:
     name: trivy config
     runs-on: ubuntu-latest

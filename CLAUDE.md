@@ -57,15 +57,17 @@ terraform plan -out=tfplan && terraform show -json tfplan | python3 scripts/plan
                                       # sprawdza plan pod zasady demo (Azure Policy odrzuca część zasobów dopiero przy apply)
 pytest                                # wszystkie testy
 pytest --cov=scripts --cov-branch --cov-report=term-missing --cov-fail-under=80   # testy z progiem pokrycia, jak w CI
+mutmut run && mutmut results          # testy mutacyjne scripts/ (~20 s), lista niewykrytych mutantów; `mutmut show <nazwa>` pokazuje diff
 pytest test/test_plan_check.py::test_second_vm_is_rejected_even_if_first_already_exists   # jeden test
 ```
 
 Testy Pythona (`pytest`, katalog `test/`) dotyczą tylko skryptów `scripts/check.py` i `scripts/plan_check.py`,
 a CI uruchamia je w jobie `pytest` z pokryciem gałęzi
-(minimum 80%, raport `coverage.xml` jako artefakt `coverage-report`). Kod Terraform weryfikują `fmt` + `validate` + `plan`.
+(minimum 80%, raport `coverage.xml` jako artefakt `coverage-report`). Po nim job `mutation` uruchamia `mutmut` i wymaga mutation score co najmniej 60%
+(artefakt `mutation-report`). Testy muszą importować skrypty przez `from scripts import ...`, inaczej `mutmut` nie dopasuje mutantów. Kod Terraform weryfikują `fmt` + `validate` + `plan`.
 `check.py` uruchamia ruff tylko na `scripts/`, a CI (job `ruff`) także na `test/`, więc przed PR-em
 uruchom też `ruff check scripts test && ruff format --check scripts test`.
-Wersje pytest i pytest-cov są przypięte w `requirements-dev.txt`, a ruff nie jest przypięty. Devcontainer instaluje tylko ruff, więc resztę trzeba doinstalować (`pip install -r requirements-dev.txt`).
+Wersje pytest, pytest-cov i mutmut są przypięte w `requirements-dev.txt`, a ruff nie jest przypięty. Devcontainer instaluje tylko ruff, więc resztę trzeba doinstalować (`pip install -r requirements-dev.txt`).
 
 ## Architektura
 
@@ -92,7 +94,7 @@ Wersje pytest i pytest-cov są przypięte w `requirements-dev.txt`, a ruff nie j
   rozmiar `Standard_B1s` i limit 1 VM. Przy zmianie zasad demo zaktualizuj też ten skrypt i jego testy.
 - `.devcontainer/` (Codespaces): Terraform, `az`, Python 3.11 i Claude Code. Poświadczenia `ARM_*` i `TF_VAR_*` pochodzą
   z Codespaces secrets, a nie z pliku `.env`. `.github/rulesets/protect-main.json` wymaga PR i 1 aprobaty do `main`.
-- CI: `.github/workflows/ci.yaml` (joby: `check` = fmt + validate, `ruff`, `pytest` oraz `trivy config` dla HIGH/CRITICAL,
+- CI: `.github/workflows/ci.yaml` (joby: `check` = fmt + validate, `ruff`, `pytest`, `mutation` oraz `trivy config` dla HIGH/CRITICAL,
   na razie tylko raportujący, na PR/push do `main`). `cd.yaml` uruchamiany ręcznie (plan, potem apply za zatwierdzeniem w środowisku `production`).
   `codex-review.yaml` robi code review PR-a: Codex układa checklistę (maks. 12 punktów tak/nie) z zasad w tym pliku
   i ocenia nią diff.

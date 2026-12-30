@@ -31,6 +31,8 @@ __pycache__/
 .coverage
 .coverage.*
 coverage.xml
+mutants/
+mutation-report/
 
 # System / edytory
 .DS_Store

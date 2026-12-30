@@ -15,7 +15,13 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
+# Testy importują `scripts.*`. mutmut wymaga pełnych nazw modułów.
+pythonpath = ["."]
 
 [tool.coverage.report]
 # Bez tego 79,5% zaokrągla się do 80% i przechodzi próg z CI.
 precision = 2
+
+[tool.mutmut]
+source_paths = ["scripts"]
+pytest_add_cli_args_test_selection = ["test"]
