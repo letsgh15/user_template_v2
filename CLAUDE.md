@@ -9,6 +9,7 @@ już istniejącej grupie zasobów. Poświadczenia i nazwa RG są w zmiennych śr
 (`ARM_*`, `TF_VAR_resource_group_name`, `TF_VAR_location`), więc nigdy ich nie wypisuj i nie
 zapisuj do plików.
 
+
 ## Zasady
 
 - Grupa zasobów **już istnieje**. Używaj `data "azurerm_resource_group" "main"`, nigdy `resource`.
