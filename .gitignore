@@ -28,6 +28,9 @@ credentials/
 # Python
 __pycache__/
 *.pyc
+.coverage
+.coverage.*
+coverage.xml
 
 # System / edytory
 .DS_Store

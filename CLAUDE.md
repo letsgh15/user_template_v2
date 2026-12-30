@@ -56,14 +56,16 @@ python3 scripts/check.py              # ruff + terraform fmt/validate (--fix nap
 terraform plan -out=tfplan && terraform show -json tfplan | python3 scripts/plan_check.py -
                                       # sprawdza plan pod zasady demo (Azure Policy odrzuca część zasobów dopiero przy apply)
 pytest                                # wszystkie testy
+pytest --cov=scripts --cov-branch --cov-report=term-missing --cov-fail-under=80   # testy z progiem pokrycia, jak w CI
 pytest test/test_plan_check.py::test_second_vm_is_rejected_even_if_first_already_exists   # jeden test
 ```
 
 Testy Pythona (`pytest`, katalog `test/`) dotyczą tylko skryptów `scripts/check.py` i `scripts/plan_check.py`,
-a CI uruchamia je w jobie `pytest`. Kod Terraform weryfikują `fmt` + `validate` + `plan`.
+a CI uruchamia je w jobie `pytest` z pokryciem gałęzi
+(minimum 80%, raport `coverage.xml` jako artefakt `coverage-report`). Kod Terraform weryfikują `fmt` + `validate` + `plan`.
 `check.py` uruchamia ruff tylko na `scripts/`, a CI (job `ruff`) także na `test/`, więc przed PR-em
 uruchom też `ruff check scripts test && ruff format --check scripts test`.
-Wersje ruff i pytest nie są przypięte (brak `requirements`). Devcontainer instaluje tylko ruff, więc `pytest` trzeba doinstalować (`pip install pytest`).
+Wersje pytest i pytest-cov są przypięte w `requirements-dev.txt`, a ruff nie jest przypięty. Devcontainer instaluje tylko ruff, więc resztę trzeba doinstalować (`pip install -r requirements-dev.txt`).
 
 ## Architektura
 
