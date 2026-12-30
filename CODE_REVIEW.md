@@ -1,6 +1,7 @@
 # Checklista code review
 
 Na każdy punkt odpowiedz „tak” albo „nie”. „Tak” oznacza zgodność, „nie” wymaga poprawki przed scaleniem.
+Jeśli zmiana nie dotyczy punktu, wpisz „nie dotyczy” z krótkim uzasadnieniem.
 Źródłem zasad jest `CLAUDE.md`, w nawiasie podana jest jego sekcja.
 
 ## Kod Terraform
@@ -13,7 +14,8 @@ Na każdy punkt odpowiedz „tak” albo „nie”. „Tak” oznacza zgodność
       dla alertu activity log? *(Zasady; Architektura)*
 - [ ] **4. Tagi:** czy każdy zasób obsługujący tagi ma `tags = data.azurerm_resource_group.main.tags`? *(Zasady)*
 - [ ] **5. Provider:** czy w `providers.tf` nadal jest `resource_provider_registrations = "none"`? *(Zasady)*
-- [ ] **6. VM:** czy po zmianie jest najwyżej 1 VM i ma rozmiar `Standard_B1s`? *(Zasady)*
+- [ ] **6. VM:** czy po zmianie jest najwyżej 1 VM i ma rozmiar `Standard_B1s`,
+      a poprzednia VM jest usuwana przed utworzeniem kolejnej? *(Zasady)*
 - [ ] **7. Zakazane usługi:** czy `scripts/plan_check.py` kończy się kodem 0, a w planie nie ma usług
       z listy zakazanych? *(Zasady; Komendy)*
 - [ ] **8. Unikalne nazwy:** czy nazwy globalne (storage account, Key Vault) mają sufiks
@@ -21,7 +23,8 @@ Na każdy punkt odpowiedz „tak” albo „nie”. „Tak” oznacza zgodność
 
 ## Bezpieczeństwo i proces
 
-- [ ] **9. Sekrety:** czy diff nie zawiera wartości `ARM_*`, nazwy RG ani plików `.env`? *(wstęp)*
+- [ ] **9. Sekrety:** czy diff nie zawiera wartości `ARM_*`, `TF_VAR_resource_group_name`
+      i `TF_VAR_location` ani plików `.env`? *(wstęp)*
 - [ ] **10. Stan:** czy `terraform.tfstate` jest poza commitami ze zmianami kodu? *(Architektura)*
 - [ ] **11. Weryfikacja:** czy `terraform fmt -check -recursive`, `terraform validate` i `terraform plan`
       przechodzą bez błędów? *(Sposób pracy; Komendy)*
