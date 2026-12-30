@@ -25,7 +25,7 @@ resource "azurerm_monitor_activity_log_alert" "deletes" {
   resource_group_name = data.azurerm_resource_group.main.name
   location            = "global"
   scopes              = [data.azurerm_resource_group.main.id]
-  description         = "Alert o usunięciu grupy zasobów."
+  description         = "Alert o rozpoczęciu usuwania grupy zasobów."
   tags                = data.azurerm_resource_group.main.tags
 
   criteria {
