@@ -92,7 +92,8 @@ Wersje ruff i pytest nie są przypięte (brak `requirements`). Devcontainer inst
   z Codespaces secrets, a nie z pliku `.env`. `.github/rulesets/protect-main.json` wymaga PR i 1 aprobaty do `main`.
 - CI: `.github/workflows/ci.yaml` (joby: `check` = fmt + validate, `ruff`, `pytest` oraz `trivy config` dla HIGH/CRITICAL,
   na razie tylko raportujący, na PR/push do `main`). `cd.yaml` uruchamiany ręcznie (plan, potem apply za zatwierdzeniem w środowisku `production`).
-  `codex-review.yaml` robi code review PR-a i bierze zasady z tego pliku.
+  `codex-review.yaml` robi code review PR-a: Codex układa checklistę (maks. 12 punktów tak/nie) z zasad w tym pliku
+  i ocenia nią diff.
 - `INSTRUKCJE.md` to instrukcja dla kursanta (setup, zasady, typowe błędy). Przy zmianie zasad demo aktualizuj
   ją razem z tym plikiem i z `.claude/agents/tf-reviewer.md` (ten dopuszcza więcej rozmiarów VM niż `Standard_B1s`
   i nie wymienia Front Door/CDN).
