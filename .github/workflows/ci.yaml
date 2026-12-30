@@ -57,10 +57,27 @@ jobs:
           python-version: "3.11"
 
       - name: Install pytest
-        run: python -m pip install --quiet pytest
+        run: python -m pip install --quiet -r requirements-dev.txt
 
+      # Pokrycie poniżej 80% kończy krok błędem, więc cały workflow się nie powiedzie.
       - name: Test
-        run: pytest
+        run: >-
+          pytest
+          --cov=scripts
+          --cov-branch
+          --cov-report=term-missing
+          --cov-report=xml:coverage.xml
+          --cov-fail-under=80
+
+      # Raport jest potrzebny zwłaszcza wtedy, gdy próg nie został osiągnięty.
+      - name: Upload coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage.xml
+          if-no-files-found: error
+          retention-days: 7
 
   trivy:
     name: trivy config
